@@ -29,7 +29,7 @@ require (
 	// start page interchange format.
 	go.yaml.in/yaml/v3 v3.0.6
 	// For bcrypt, which verifies the $2a$ digests that Rails wrote, unchanged.
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	// The pure-Go SQLite. It is why the image can be a static binary with no
 	// libc.
 	modernc.org/sqlite v1.64.0
