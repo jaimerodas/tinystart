@@ -24,7 +24,7 @@ require (
 	// internal/web/browser_*_test.go, which is behind //go:build browser. The
 	// app does not import it, so the binary does not link it.
 	github.com/chromedp/cdproto v0.160.13
-	github.com/chromedp/chromedp v0.24.2
+	github.com/chromedp/chromedp v0.24.6
 	// The maintained continuation of gopkg.in/yaml.v3. It reads and writes the
 	// start page interchange format.
 	go.yaml.in/yaml/v3 v3.0.6
