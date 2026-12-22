@@ -114,16 +114,21 @@
     }
   }
 
-  /* In the dark theme the icon sits on a light chip: many logos are black, and
-     disappear without it. The padding is there in both themes, so the titles
-     do not move when the theme changes. */
   li img {
     flex: none;
     width: 1rem;
     height: 1rem;
-    padding: 0.125rem;
-    border-radius: 0.25rem;
-    background: light-dark(transparent, var(--fg-color));
+  }
+
+  /* A logo too dark for the dark theme, which tile_icon_controller.js finds.
+     Only those: behind every icon, this drew a white border around the ones
+     that never needed it. The shadow makes the background wider than the icon
+     and takes no space, so the titles stay in line. */
+  li img.dark-icon {
+    --chip-color: light-dark(transparent, var(--fg-color));
+    background: var(--chip-color);
+    box-shadow: 0 0 0 0.125rem var(--chip-color);
+    border-radius: 0.125rem;
   }
 
   /* Responsive - Tablets */

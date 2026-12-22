@@ -7,9 +7,14 @@
 package web
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/png"
 	"slices"
 	"strings"
 	"testing"
@@ -549,8 +554,7 @@ func TestBrowserSettingsMenuIsASidebarWideAndAMenuNarrow(t *testing.T) {
 }
 
 // The test server's icon service is down, so this tile has no icon. Nothing is
-// drawn, not even the light chip of the dark theme, and the title stays in line
-// with the ones that have an icon.
+// drawn, and the title stays in line with the ones that have an icon.
 func TestBrowserATileWithoutAnIconLeavesTheSpaceBlank(t *testing.T) {
 	p, user := startPageBrowser(t)
 	group := p.ts.newGroup(user.ID, "Daily", 1)
@@ -567,8 +571,53 @@ func TestBrowserATileWithoutAnIconLeavesTheSpaceBlank(t *testing.T) {
 	}
 	p.waitFor(`!document.querySelector(".start-page-grid li img").checkVisibility({ checkVisibilityCSS: true })`,
 		"the missing icon to be hidden")
-	if width := p.eval[float64](`document.querySelector(".start-page-grid li img").offsetWidth`); width != 20 {
-		t.Errorf("the blank is %vpx wide, want the 20px of an icon", width)
+	if width := p.eval[float64](`document.querySelector(".start-page-grid li img").offsetWidth`); width != 16 {
+		t.Errorf("the blank is %vpx wide, want the 16px of an icon", width)
+	}
+}
+
+// A logo that is all black disappears on the dark theme, so it gets a light
+// background. One that is mostly black but has something light in it does not
+// need one, and in the light theme nothing does.
+func TestBrowserOnlyAnIconTooDarkToSeeGetsALightBackground(t *testing.T) {
+	p, user := startPageBrowser(t)
+	group := p.ts.newGroup(user.ID, "Daily", 1)
+	square := image.Rect(4, 4, 12, 12)
+	for _, icon := range []struct {
+		host         string
+		back, square color.Color
+	}{
+		{"black.example", color.Transparent, color.Black},
+		{"light-on-black.example", color.Black, color.White},
+		{"orange.example", color.Transparent, color.RGBA{255, 102, 0, 255}},
+	} {
+		img := image.NewRGBA(image.Rect(0, 0, 16, 16))
+		draw.Draw(img, img.Bounds(), image.NewUniform(icon.back), image.Point{}, draw.Src)
+		draw.Draw(img, square, image.NewUniform(icon.square), image.Point{}, draw.Src)
+		var encoded bytes.Buffer
+		if err := png.Encode(&encoded, img); err != nil {
+			t.Fatal(err)
+		}
+		if err := p.ts.db.SaveFavicon(t.Context(), icon.host, encoded.Bytes(), p.ts.clock.Now()); err != nil {
+			t.Fatal(err)
+		}
+		p.ts.newItem(user.ID, group.ID, icon.host, "https://"+icon.host)
+	}
+	withBackground := `[...document.querySelectorAll(".start-page-grid li a")]
+		.filter(a => getComputedStyle(a.querySelector("img")).backgroundColor !== "rgba(0, 0, 0, 0)")
+		.map(a => a.textContent).join()`
+
+	p.visit("/")
+	p.evalString(`document.documentElement.dataset.theme = "dark"`)
+	p.waitFor(`document.querySelector(".start-page-grid li img.dark-icon")`, "the black icon to be noticed")
+	p.waitFor(`[...document.querySelectorAll(".start-page-grid li img")].every(img => img.complete)`, "every icon to load")
+	if got := p.evalString(withBackground); got != "black.example" {
+		t.Errorf("dark theme: %q have a background, want only black.example", got)
+	}
+
+	p.evalString(`document.documentElement.dataset.theme = "light"`)
+	if got := p.evalString(withBackground); got != "" {
+		t.Errorf("light theme: %q have a background, want none", got)
 	}
 }
 
