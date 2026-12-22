@@ -548,6 +548,30 @@ func TestBrowserSettingsMenuIsASidebarWideAndAMenuNarrow(t *testing.T) {
 	p.assertSelector("#chrome-extension")
 }
 
+// The test server's icon service is down, so this tile has no icon. Nothing is
+// drawn, not even the light chip of the dark theme, and the title stays in line
+// with the ones that have an icon.
+func TestBrowserATileWithoutAnIconLeavesTheSpaceBlank(t *testing.T) {
+	p, user := startPageBrowser(t)
+	group := p.ts.newGroup(user.ID, "Daily", 1)
+	p.ts.newItem(user.ID, group.ID, "Example", "https://example.com")
+
+	// Through the editor, because Turbo parses the page it goes to in a document
+	// where scripts are off, and onerror has to survive that.
+	p.visit("/start/edit")
+	p.evalString(`document.documentElement.dataset.sameDocument = "yes"`)
+	p.click(`a[href="/"]`)
+	p.waitFor(`document.querySelector(".start-page-grid li img")`, "the start page to load")
+	if p.evalString(`document.documentElement.dataset.sameDocument ?? ""`) != "yes" {
+		t.Fatal("the browser loaded the page itself, so this did not test Turbo")
+	}
+	p.waitFor(`!document.querySelector(".start-page-grid li img").checkVisibility({ checkVisibilityCSS: true })`,
+		"the missing icon to be hidden")
+	if width := p.eval[float64](`document.querySelector(".start-page-grid li img").offsetWidth`); width != 20 {
+		t.Errorf("the blank is %vpx wide, want the 20px of an icon", width)
+	}
+}
+
 // === COLOUR ===
 
 // Every accent, in both themes, keeps the 4.5:1 that WCAG AA asks of text:

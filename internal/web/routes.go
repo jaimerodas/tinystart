@@ -110,6 +110,9 @@ func addRoutes(mux *http.ServeMux, s *Server) {
 	mux.Handle("POST /start/items/{id}/move", s.requireAuthentication(s.handleItemMove()))
 	mux.Handle("POST /start/items/{id}/visit", s.requireAuthentication(s.handleItemVisit()))
 
+	// The icon beside each tile.
+	mux.Handle("GET /favicons/{host}", s.requireAuthentication(s.handleFavicon()))
+
 	// The command bar's federated half. Rails routed /search as a resource and
 	// the JS asks for /search.json. Both spellings answer the same JSON,
 	// because the Rails controller rendered JSON whatever format was asked

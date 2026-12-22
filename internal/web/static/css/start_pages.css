@@ -102,7 +102,9 @@
   li a {
     font-size: 1.0625rem;
     color: var(--fg-color);
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     padding: 0.25rem 1rem;
     border-radius: 0.5rem;
 
@@ -110,6 +112,18 @@
       text-decoration: none;
       background-color: var(--accent-wash);
     }
+  }
+
+  /* In the dark theme the icon sits on a light chip: many logos are black, and
+     disappear without it. The padding is there in both themes, so the titles
+     do not move when the theme changes. */
+  li img {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    padding: 0.125rem;
+    border-radius: 0.25rem;
+    background: light-dark(transparent, var(--fg-color));
   }
 
   /* Responsive - Tablets */

@@ -96,6 +96,8 @@ func newTestServer(t *testing.T) *testServer {
 	s, err := newServer(Config{
 		SecretKey: []byte(strings.Repeat("secret-key-", 4)),
 		Host:      "https://start.example.com",
+		// Nothing listens here. A test that wants an icon calls useFakeIcons.
+		FaviconURL: "http://127.0.0.1:1",
 	}, db, slog.New(slog.NewTextHandler(io.Discard, nil)), mail, clock.Now)
 	if err != nil {
 		t.Fatalf("building the server: %v", err)

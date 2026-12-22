@@ -92,6 +92,8 @@ func templateFuncs(assets *assetSet) template.FuncMap {
 		"icon": assets.icon,
 		// fontStylesheet is the Google Fonts stylesheet for one typeface.
 		"fontStylesheet": func(font string) template.URL { return fontStylesheets[font] },
+		// faviconPath is the icon for a tile's URL.
+		"faviconPath": faviconPath,
 		// title composes <title>: the page's own name and the app's, or just
 		// the app's. Rails did it with safe_join and select(&:present?).
 		"title": func(name string) string {

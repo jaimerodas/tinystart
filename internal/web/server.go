@@ -57,6 +57,11 @@ type Config struct {
 	// ApplicationMailer's `default from:`.
 	MailFrom string
 
+	// FaviconURL is the service the tile icons come from. Empty means
+	// DuckDuckGo's. The tests point it somewhere else, so that a page full of
+	// tiles never sends a request to the real one.
+	FaviconURL string
+
 	// HTTPClient is the client the tinylinks calls will use, once there are
 	// any: it is here so that the tests in the phases that add federated
 	// search can point them at an httptest server. Nil means the default.
@@ -133,6 +138,9 @@ func newServer(cfg Config, db *store.DB, logger *slog.Logger, mailer Mailer, now
 	}
 	if cfg.MailFrom == "" {
 		cfg.MailFrom = postmark.DefaultFrom
+	}
+	if cfg.FaviconURL == "" {
+		cfg.FaviconURL = defaultFaviconURL
 	}
 	if now == nil {
 		now = time.Now

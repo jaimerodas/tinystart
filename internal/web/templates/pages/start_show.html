@@ -1,3 +1,6 @@
+{{/* An icon that does not load is hidden, not removed, so the titles stay lined
+up. onerror and not a Stimulus action: the image can fail before Stimulus
+starts, and the event does not come twice. */}}
 {{define "content"}}<main class="start-page" data-controller="command-bar start-shortcuts"
       data-command-bar-links-value="{{.Data.LinksJSON}}"
       data-command-bar-federation-value="{{.Data.Federation}}"
@@ -26,7 +29,7 @@
             <h2>{{.Name}}</h2>
             <ul>
 {{range .Items}}                <li>
-                  <a data-item-id="{{.ID}}" href="{{.URL}}">{{.Title}}</a>
+                  <a data-item-id="{{.ID}}" href="{{.URL}}"><img src="{{faviconPath .URL}}" alt="" width="16" height="16" onerror="this.style.visibility='hidden'">{{.Title}}</a>
                 </li>
 {{end}}            </ul>
           </section>
