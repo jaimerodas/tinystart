@@ -547,6 +547,7 @@ func (db *DB) DeleteUser(ctx context.Context, userID int64) error {
 			`DELETE FROM start_page_groups WHERE user_id = ?`,
 			`DELETE FROM sessions WHERE user_id = ?`,
 			`DELETE FROM connections WHERE user_id = ?`,
+			`DELETE FROM user_favicons WHERE user_id = ?`,
 			`DELETE FROM users WHERE id = ?`,
 		} {
 			if _, err := tx.ExecContext(ctx, query, userID); err != nil {

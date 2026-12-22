@@ -1,0 +1,1 @@
+CREATE TABLE "user_favicons" ("user_id" integer NOT NULL, "host" varchar NOT NULL, "image" blob NOT NULL, "updated_at" datetime(6) NOT NULL, PRIMARY KEY ("user_id", "host"), FOREIGN KEY ("user_id") REFERENCES "users" ("id"));

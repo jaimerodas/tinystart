@@ -290,6 +290,9 @@ Do not try to reconstruct any of this; it was never in the file.
   starts cold. Accepted, and accepted again when tinystart started exporting:
   adding them would mean tiles become a mapping rather than `title: url`, and
   this file is for the layout. `bin/backup_db` is what a backup is.
+- **Uploaded icons.** They belong to the user and the host, not to the tile, so
+  an import over the same account keeps them. A file taken to another account
+  arrives without them.
 - **Ids**, of any kind. tinystart tiles are self-contained and hold their own
   `url` and `title`; they are not pointers to tinylinks links.
 - **The page name.** tinylinks had `start_pages.name` (it said "Start").

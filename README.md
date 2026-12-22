@@ -24,9 +24,10 @@ trampas que vale la pena conocer, está en [`docs/gotchas.md`](docs/gotchas.md).
 - Muestra tus tiles en `/`, agrupados y repartidos en las columnas que quieras.
 - Cada tile lleva el ícono de su sitio. El server se lo pide a DuckDuckGo la
   primera vez que hace falta y lo guarda en la base de datos: tu navegador nunca
-  le pregunta a nadie, pero DuckDuckGo sí ve los hosts de tus tiles. Los que no
-  tienen ícono, y los hosts internos (`localhost`, IPs), dejan el espacio en
-  blanco.
+  le pregunta a nadie, pero DuckDuckGo sí ve los hosts de tus tiles. Por los
+  hosts internos (`localhost`, IPs, `.local`, `.internal`, `.ts.net`) nunca
+  pregunta. Los que se quedan sin ícono dejan el espacio en blanco, y en el
+  editor les puedes subir uno: lo escoges, lo arrastras o lo pegas.
 - Los editas en `/start/edit`: agregar, cambiar, borrar y reordenar grupos y
   links, arrastrando con el mouse o puro teclado.
 - La reja es un solo stop de `Tab` con un highlight que se mueve: `↑↓←→` para

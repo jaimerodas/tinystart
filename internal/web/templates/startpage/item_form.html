@@ -4,8 +4,12 @@
 
   data-pristine is what Cancel restores, for the same reason it is on the group
   form: after a rejected save the fields hold the values that were refused.
+
+  The icon is only on the edit form. It travels in the hidden field as a small
+  PNG that icon_picker_controller makes, so Save and Cancel cover it like any
+  other field. The file input has no name, so what was picked is never sent.
 */}}
-{{define "start_item_form"}}<form class="inline-form-body" action="{{.Action}}" accept-charset="UTF-8" method="post">{{if .Persisted}}<input type="hidden" name="_method" value="patch" />{{end}}
+{{define "start_item_form"}}<form class="inline-form-body" action="{{.Action}}" accept-charset="UTF-8" method="post"{{if .Persisted}} data-controller="icon-picker" data-icon-picker-uploaded-value="{{.Uploaded}}" data-icon-picker-current-value="{{.IconPath}}" data-icon-picker-site-value="{{.SitePath}}" data-action="paste->icon-picker#paste dragover->icon-picker#dragOver drop->icon-picker#drop inline-form:closed@window->icon-picker#closed"{{end}}>{{if .Persisted}}<input type="hidden" name="_method" value="patch" />{{end}}
   {{template "form_errors" .Errors}}
 
 {{if not .Persisted}}    <input type="hidden" name="group_id" id="group_id" value="{{.GroupID}}" />
@@ -14,7 +18,17 @@
 
   {{if .URLError}}<div class="field_with_errors">{{end}}<input class="control" required="required" placeholder="example.com" aria-label="URL" data-pristine="{{.PristineURL}}" type="text"{{if .ShowValue}} value="{{.URL}}"{{end}} name="start_page_item[url]" id="start_page_item_url" />{{if .URLError}}</div>{{end}}
 
-  <div class="inline-form-actions">
+{{if .Persisted}}  <div class="icon-field">
+    <span class="icon-preview" data-icon-picker-target="preview">{{template "tile_icon" .IconPath}}</span>
+    <button type="button" class="control secondary" data-action="click->icon-picker#browse">Choose icon</button>
+    <button type="button" class="control secondary icon-remove" aria-label="Remove icon" data-icon-picker-target="remove" data-action="click->icon-picker#remove"{{if not .Uploaded}} hidden{{end}}>Remove</button>
+    <input type="file" hidden accept="image/*,.ico" data-icon-picker-target="file" data-action="change->icon-picker#picked" />
+    <input type="hidden" name="start_page_item[icon]" value="{{.Icon}}" data-pristine="" data-icon-picker-target="value" />
+  </div>
+  <p class="icon-hint">Or drop or paste an image here.</p>
+  <p class="icon-error" role="alert" hidden data-icon-picker-target="error">Your browser cannot open that as an image.</p>
+
+{{end}}  <div class="inline-form-actions">
     <button type="submit" name="commit" value="{{.Submit}}" class="control" data-disable-with="{{.Submit}}">{{.Submit}}</button>
     <button type="button" class="control secondary" data-action="click->inline-form#close">Cancel</button>
   </div>

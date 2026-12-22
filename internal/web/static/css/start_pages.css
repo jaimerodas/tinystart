@@ -114,17 +114,20 @@
     }
   }
 
-  li img {
+  .tile-icon {
+    display: block;
     flex: none;
     width: 1rem;
     height: 1rem;
+    /* An uploaded icon does not have to be square. */
+    object-fit: contain;
   }
 
   /* A logo too dark for the dark theme, which tile_icon_controller.js finds.
      Only those: behind every icon, this drew a white border around the ones
      that never needed it. The shadow makes the background wider than the icon
      and takes no space, so the titles stay in line. */
-  li img.dark-icon {
+  .tile-icon.dark-icon {
     --chip-color: light-dark(transparent, var(--fg-color));
     background: var(--chip-color);
     box-shadow: 0 0 0 0.125rem var(--chip-color);
@@ -515,6 +518,42 @@
 .inline-form-actions {
   display: flex;
   gap: var(--control-gap);
+}
+
+/* In a narrow column Remove goes to a second line, because a button of a fixed
+   height has no room for one inside it. */
+.icon-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--control-gap);
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* The frame is there without an icon too, so an empty one reads as empty. */
+.icon-preview {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--control-size);
+  height: var(--control-size);
+  border: 0.0625rem dashed var(--mid-color);
+  border-radius: var(--control-radius);
+}
+
+.icon-hint,
+.icon-error {
+  margin: 0;
+  font-size: 0.75em;
+}
+
+.icon-hint {
+  color: var(--mid-color);
+}
+
+.icon-error {
+  color: var(--danger-color);
 }
 
 /* These beat forms.css's input[type=text] (0,1,1) on specificity rather than on

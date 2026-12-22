@@ -1,0 +1,4 @@
+{{/* An icon that does not load is hidden, not removed, so the titles stay lined
+up. onerror and not a Stimulus action: the image can fail before Stimulus
+starts, and the event does not come twice. */}}
+{{define "tile_icon"}}<img class="tile-icon" src="{{.}}" alt="" width="16" height="16" data-controller="tile-icon" data-action="load-&gt;tile-icon#check" onerror="this.style.visibility='hidden'">{{end}}

@@ -48,7 +48,7 @@ func TestMigrateProducesTheRailsSchema(t *testing.T) {
 // Rails recorded every migration it ran, and a database Go creates has to
 // carry all eleven, so it is indistinguishable from the database Rails left
 // behind. Migrate also reads this table to decide which files in migrations/
-// are pending, and by now three of them have run: schema_migrations carries
+// are pending, and by now four of them have run: schema_migrations carries
 // those versions too.
 func TestMigrateRecordsEveryMigrationVersion(t *testing.T) {
 	db := newTestDB(t)
@@ -64,12 +64,12 @@ func TestMigrateRecordsEveryMigrationVersion(t *testing.T) {
 		}
 	}
 
-	want := append(slices.Clone(railsMigrations), "20260827180000", "20261008020307", "20261222030301")
+	want := append(slices.Clone(railsMigrations), "20260827180000", "20261008020307", "20261222030301", "20261222033315")
 	slices.Sort(want)
 	assertEqualStrings(t, versions, want)
 
-	if len(want) != 14 {
-		t.Errorf("%d versions, want the eleven in db/migrate plus the three migrations added since", len(want))
+	if len(want) != 15 {
+		t.Errorf("%d versions, want the eleven in db/migrate plus the four migrations added since", len(want))
 	}
 }
 
@@ -120,7 +120,7 @@ func TestMigrateIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("appliedVersions: %v", err)
 	}
-	want := len(railsMigrations) + 3
+	want := len(railsMigrations) + 4
 	if len(versions) != want {
 		t.Errorf("%d versions after two migrations, want %d", len(versions), want)
 	}

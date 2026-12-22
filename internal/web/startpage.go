@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"strconv"
+	"time"
 
 	"github.com/jaimerodas/tinystart/internal/store"
 )
@@ -229,11 +230,20 @@ type itemForm struct {
 	URL           string
 	PristineTitle string
 	PristineURL   string
-	Typed         bool
-	Errors        []string
-	TitleError    bool
-	URLError      bool
+	// IconPath is the icon as it is now, SitePath the one there is without the
+	// upload, and Icon what the form is about to change it to. Only the edit
+	// form has them.
+	IconPath   string
+	SitePath   string
+	Icon       string
+	Typed      bool
+	Errors     []string
+	TitleError bool
+	URLError   bool
 }
+
+// Uploaded says there is an icon to remove.
+func (f itemForm) Uploaded() bool { return f.IconPath != f.SitePath }
 
 func (f itemForm) Persisted() bool { return f.ID != 0 }
 
@@ -292,6 +302,11 @@ func (s *Server) groupViewFor(ctx context.Context, group store.Group) (groupView
 		return groupView{}, err
 	}
 
+	uploaded, err := s.db.UserFaviconTimes(ctx, group.UserID)
+	if err != nil {
+		return groupView{}, err
+	}
+
 	view := groupView{
 		ID:     group.ID,
 		Name:   group.Name,
@@ -304,12 +319,12 @@ func (s *Server) groupViewFor(ctx context.Context, group store.Group) (groupView
 		},
 	}
 	for _, item := range items {
-		view.Items = append(view.Items, itemViewFor(item))
+		view.Items = append(view.Items, itemViewFor(item, uploaded))
 	}
 	return view, nil
 }
 
-func itemViewFor(item store.Item) itemView {
+func itemViewFor(item store.Item, uploaded map[string]time.Time) itemView {
 	return itemView{
 		ID:       item.ID,
 		GroupID:  item.GroupID,
@@ -322,6 +337,8 @@ func itemViewFor(item store.Item) itemView {
 			URL:           item.URL,
 			PristineTitle: item.Title,
 			PristineURL:   item.URL,
+			IconPath:      faviconPath(item.URL, uploaded),
+			SitePath:      faviconPath(item.URL, nil),
 		},
 	}
 }

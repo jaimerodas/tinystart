@@ -46,7 +46,7 @@ blocker, not a note.
 |---|---|
 | Start page and editor | `handle_start.go`, `handle_editor.go`, `handle_groups.go`, `handle_items.go`, `templates/pages/start_*.html`, `templates/startpage/` |
 | Command bar, federated search | `static/js/controllers/command_bar_controller.js`, `handle_search.go`, `internal/tinylinks` |
-| Tile icons | `handle_favicon.go`, `store/favicons.go`: fetched from DuckDuckGo the first time a page draws a host, then kept in SQLite; `tile_icon_controller.js` puts a light background behind the ones too dark for the dark theme; the start page only |
+| Tile icons | `handle_favicon.go`, `store/favicons.go`: fetched from DuckDuckGo the first time a page draws a host, then kept in SQLite; `tile_icon_controller.js` puts a light background behind the ones too dark for the dark theme. An icon uploaded in the editor (`icon_picker_controller.js`, table `user_favicons`, per user and per host and port) wins over it |
 | Connections (OAuth device flow) | `handle_connections.go`, `tinylinks.DeviceFlow`, `/settings/connections` |
 | Import & export | `internal/startpage`, `store.ReplaceStartPage`, `handle_import_export.go` |
 | Chrome new-tab extension | `static/chrome/`, `handle_extension.go`, download from `/settings/browsers` |

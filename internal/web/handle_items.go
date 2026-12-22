@@ -121,17 +121,45 @@ func (s *Server) handleItemUpdate() http.Handler {
 		title := r.PostFormValue("start_page_item[title]")
 		itemURL := r.PostFormValue("start_page_item[url]")
 
+		// Read before anything is written, so that a bad icon does not leave
+		// half of the edit behind.
+		icon := r.PostFormValue("start_page_item[icon]")
+		var image []byte
+		if icon != "" && icon != removeIcon {
+			var err error
+			if image, err = decodeUpload(icon); err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+		}
+
 		item, err := s.db.UpdateItem(ctx, user.ID, id, title, normalizeItemURL(itemURL))
 		if errors.Is(err, store.ErrNotFound) {
 			s.notFound(w)
 			return
 		}
 		if err == nil {
+			switch {
+			case icon == removeIcon:
+				err = s.db.DeleteUserFavicon(ctx, user.ID, faviconHost(item.URL))
+			case image != nil:
+				err = s.db.SaveUserFavicon(ctx, user.ID, faviconHost(item.URL), image)
+			}
+			if err != nil {
+				s.serverError(w, r, err)
+				return
+			}
+
 			if !wantsTurboStream(r) {
 				s.redirect(w, r, "/start/edit", flashNotice, itemUpdated)
 				return
 			}
-			stream, err := s.itemStream(itemViewFor(*item))
+			uploaded, err := s.db.UserFaviconTimes(ctx, user.ID)
+			if err != nil {
+				s.serverError(w, r, err)
+				return
+			}
+			stream, err := s.itemStream(itemViewFor(*item, uploaded))
 			if err != nil {
 				s.serverError(w, r, err)
 				return
@@ -158,11 +186,17 @@ func (s *Server) handleItemUpdate() http.Handler {
 			s.serverError(w, r, err)
 			return
 		}
-		view := itemViewFor(*stored)
+		uploaded, err := s.db.UserFaviconTimes(ctx, user.ID)
+		if err != nil {
+			s.serverError(w, r, err)
+			return
+		}
+		view := itemViewFor(*stored, uploaded)
 		view.FormOpen = true
 		view.Form.Typed = true
 		view.Form.Title = title
 		view.Form.URL = itemURL
+		view.Form.Icon = icon
 		view.Form.Errors = invalid.FullMessages()
 		view.Form.TitleError = invalid.On("title")
 		view.Form.URLError = invalid.On("url")

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/jaimerodas/tinystart/internal/store"
 )
@@ -40,6 +41,8 @@ type startShowData struct {
 	Shortcuts   []shortcut
 	ColumnCount int
 	Columns     []showColumn
+	// Uploaded is the hosts the user has an icon of their own for.
+	Uploaded map[string]time.Time
 }
 
 // showColumn and showGroup are the read-only grid. It shares nothing with the
@@ -93,7 +96,14 @@ func (s *Server) handleStartPage() http.Handler {
 			return
 		}
 
+		uploaded, err := s.db.UserFaviconTimes(ctx, user.ID)
+		if err != nil {
+			s.serverError(w, r, err)
+			return
+		}
+
 		data := startShowData{
+			Uploaded:     uploaded,
 			LinksJSON:    string(encoded),
 			HasTiles:     len(links) > 0,
 			Federation:   federationState(connection),

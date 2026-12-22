@@ -661,6 +661,9 @@ func TestDeleteUserTakesEverythingTheyOwn(t *testing.T) {
 		if _, err := db.ReplaceConnection(t.Context(), user.ID, "https://links.example.com", "token", "read", time.Time{}); err != nil {
 			t.Fatalf("ReplaceConnection: %v", err)
 		}
+		if err := db.SaveUserFavicon(t.Context(), user.ID, "mail.example.com", []byte("an icon")); err != nil {
+			t.Fatalf("SaveUserFavicon: %v", err)
+		}
 	}
 
 	if err := db.DeleteUser(t.Context(), gone.ID); err != nil {
@@ -679,6 +682,9 @@ func TestDeleteUserTakesEverythingTheyOwn(t *testing.T) {
 	}
 	if _, err := db.ConnectionForUser(t.Context(), keep.ID); err != nil {
 		t.Errorf("the other user's connection: %v", err)
+	}
+	if _, err := db.UserFavicon(t.Context(), keep.ID, "mail.example.com"); err != nil {
+		t.Errorf("the other user's icon: %v", err)
 	}
 }
 

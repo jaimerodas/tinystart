@@ -36,6 +36,8 @@ export default class extends Controller {
       field.value = field.dataset.pristine
     })
     this.formTarget.querySelector(".form-errors")?.remove()
+    // For what a field cannot put back by itself: the icon's preview.
+    this.dispatch("closed")
 
     this.render({ focus: false })
     this.triggerButton()?.focus()

@@ -46,3 +46,44 @@ func TestFaviconNobodyAskedForIsNotFound(t *testing.T) {
 	_, err := newTestDB(t).FaviconByHost(t.Context(), "github.com")
 	assertNotFound(t, err)
 }
+
+func TestUserFaviconBelongsToOneUser(t *testing.T) {
+	db := newTestDB(t)
+	mine := newUser(t, db, "one@example.com")
+	theirs := newUser(t, db, "two@example.com")
+
+	for _, image := range []string{"first", "second"} {
+		if err := db.SaveUserFavicon(t.Context(), mine.ID, "nas.example:8123", []byte(image)); err != nil {
+			t.Fatalf("SaveUserFavicon: %v", err)
+		}
+	}
+
+	image, err := db.UserFavicon(t.Context(), mine.ID, "nas.example:8123")
+	if err != nil || string(image) != "second" {
+		t.Errorf("image = %q, %v; want the second one", image, err)
+	}
+	_, err = db.UserFavicon(t.Context(), theirs.ID, "nas.example:8123")
+	assertNotFound(t, err)
+
+	uploaded, err := db.UserFaviconTimes(t.Context(), mine.ID)
+	if err != nil || len(uploaded) != 1 || uploaded["nas.example:8123"].IsZero() {
+		t.Errorf("uploaded = %v, %v", uploaded, err)
+	}
+}
+
+func TestDeleteUserFavicon(t *testing.T) {
+	db := newTestDB(t)
+	user := newUser(t, db, "one@example.com")
+	if err := db.SaveUserFavicon(t.Context(), user.ID, "nas.example", []byte("an icon")); err != nil {
+		t.Fatalf("SaveUserFavicon: %v", err)
+	}
+
+	// Twice, because the second one has nothing to delete and that is fine.
+	for range 2 {
+		if err := db.DeleteUserFavicon(t.Context(), user.ID, "nas.example"); err != nil {
+			t.Fatalf("DeleteUserFavicon: %v", err)
+		}
+	}
+	_, err := db.UserFavicon(t.Context(), user.ID, "nas.example")
+	assertNotFound(t, err)
+}
