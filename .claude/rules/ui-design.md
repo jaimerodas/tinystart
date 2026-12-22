@@ -14,6 +14,9 @@ re-flag. The design system lives in the code; this points at it.
   which is the ink. Buttons use `--button-bg` / `--button-fg-color`: in light
   mode, orange, yellow, green and teal fill with the swatch and black text;
   the rest fill with the ink. A browser test measures all 16 combinations.
+  The favicon follows the accent too: `static/public/icon-<color>.svg`, linked
+  by the layouts and swapped by `theme_controller.js`. Those files hold their
+  own hex colours, so a new or changed accent needs its icon redrawn.
 - **Measurements**: `tokens.css`. `--control-size` (2rem) is every control in the
   start page editor; `--button-height` (2.75rem) is every button in Settings.
 - **Buttons**: `.action-button` in `buttons.css`, with a `.danger` modifier — the

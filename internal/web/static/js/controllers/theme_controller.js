@@ -11,5 +11,6 @@ export default class extends Controller {
     html.theme = fields["user[theme_preference]"].value
     html.color = fields["user[color_preference]"].value
     html.font = fields["user[font_preference]"].value
+    document.querySelector('link[rel="icon"][type="image/svg+xml"]').href = `/icon-${html.color}.svg`
   }
 }

@@ -141,9 +141,10 @@ func TestPublicFilesKeepTheirPaths(t *testing.T) {
 	ts := newTestServer(t)
 
 	for path, contentType := range map[string]string{
-		"/icon.png":   "image/png",
-		"/icon.svg":   "image/svg+xml",
-		"/robots.txt": "text/plain",
+		"/icon.png":             "image/png",
+		"/icon.svg":             "image/svg+xml",
+		"/apple-touch-icon.png": "image/png",
+		"/robots.txt":           "text/plain",
 	} {
 		resp := ts.get(path).assertStatus(http.StatusOK)
 		if got := resp.Header.Get("Content-Type"); !strings.HasPrefix(got, contentType) {

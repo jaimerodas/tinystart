@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -143,8 +144,22 @@ func TestEveryLayoutLoadsTheAssets(t *testing.T) {
 		if !strings.Contains(html, `<script type="importmap" data-turbo-track="reload">`) {
 			t.Errorf("%s has no import map", layout)
 		}
-		if !strings.Contains(html, `<link rel="icon" href="/icon.svg" type="image/svg+xml">`) {
-			t.Errorf("%s has no favicon", layout)
+	}
+}
+
+// The favicon follows the reader's accent, so every layout has to link the
+// one for that color, and the file has to be there.
+func TestEveryLayoutLinksTheFaviconOfTheAccent(t *testing.T) {
+	ts := newTestServer(t)
+
+	for _, color := range store.ValidColors {
+		path := "/icon-" + color + ".svg"
+		for _, layout := range []string{layoutApplication, layoutSession, layoutStart} {
+			want := `<link rel="icon" href="` + path + `" type="image/svg+xml">`
+			if !strings.Contains(layoutHTML(t, layout, view{Color: color}), want) {
+				t.Errorf("%s does not link %s", layout, path)
+			}
 		}
+		ts.get(path).assertStatus(http.StatusOK)
 	}
 }

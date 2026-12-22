@@ -380,6 +380,7 @@ func TestBrowserThemePickerSavesAsItChanges(t *testing.T) {
 	p.waitFor(`document.documentElement.dataset.theme === "dark" &&
 		document.documentElement.dataset.color === "purple"`,
 		"the theme and colour to be written on <html>")
+	p.assertPresent(`link[rel="icon"][href="/icon-purple.svg"]`)
 	p.waitForDB("the theme and colour to be stored", func() bool {
 		stored := p.ts.reloadUser(user)
 		return stored.ThemePreference == "dark" && stored.ColorPreference == "purple"
